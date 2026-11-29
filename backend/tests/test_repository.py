@@ -1,0 +1,74 @@
+
+import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from database import Base
+from repository import ReservationRepository
+import repository
+
+
+@pytest.fixture
+def repo(tmp_path, monkeypatch):
+    engine = create_engine(
+        f"sqlite:///{tmp_path / 'test.db'}"
+    )
+
+    Base.metadata.create_all(engine)
+
+    TestSession = sessionmaker(bind=engine)
+
+    monkeypatch.setattr(
+        repository, "SessionLocal", TestSession
+    )
+
+    yield ReservationRepository()
+
+    engine.dispose()
+
+
+def test_database_persistence(repo):
+    reservation = {
+        "student_id": 123,
+        "seat_id": 1,
+        "date": "2026-12-01",
+        "time": "10:00"
+    }
+
+    saved = repo.save(reservation)
+
+    reservations = repo.get_all()
+
+    assert len(reservations) == 1
+    assert reservations[0] == saved
+
+
+def test_database_duplicate_booking(repo):
+    reservation = {
+        "student_id": 123,
+        "seat_id": 1,
+        "date": "2026-12-01",
+        "time": "10:00"
+    }
+
+    repo.save(reservation)
+
+    with pytest.raises(ValueError, match="Seat is already reserved"):
+        repo.save(reservation)
+
+    assert len(repo.get_all()) == 1
+
+
+def test_database_cancellation(repo):
+    reservation = {
+        "student_id": 123,
+        "seat_id": 1,
+        "date": "2026-12-01",
+        "time": "10:00"
+    }
+
+    saved = repo.save(reservation)
+
+    deleted = repo.delete(saved["id"])
+
+    assert deleted["id"] == saved["id"]
+    assert len(repo.get_all()) == 0
