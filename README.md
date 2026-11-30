@@ -232,7 +232,7 @@ Uvicorn provides HTTP access logs and application error output. Additional appli
 | Member | Student ID | Contribution | Repository Evidence |
 |---|---|---|---|
 | Dias | 240107070 | Problem definition and functional requirements | [README update](https://github.com/Saberxtm/Library-Seat-Reservation-System/commit/9761469) |
-| Kazbekbi | 240107060 | Initial container diagram and system boundaries | [Container diagram](https://github.com/Saberxtm/Library-Seat-Reservation-System/commit/823e87e) |
+| Kazbekbi | 240107060 | Initial container, component diagrams and system boundaries | [Container diagram](https://github.com/Saberxtm/Library-Seat-Reservation-System/commit/823e87e) |
 | Yerassyl | 240107092 | Initial architecture decision documentation | [Architecture decision record](https://github.com/Saberxtm/Library-Seat-Reservation-System/commit/f84ba94) |
 | Assylbek | 240107068 | Repository management, event-driven implementation, database integration tests and final documentation | [Creation event](https://github.com/Saberxtm/Library-Seat-Reservation-System/commit/387e4bc), [Cancellation event](https://github.com/Saberxtm/Library-Seat-Reservation-System/commit/a9d8280), [Integration tests](https://github.com/Saberxtm/Library-Seat-Reservation-System/commit/5c55c45) |
 
