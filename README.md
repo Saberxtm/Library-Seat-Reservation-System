@@ -236,8 +236,6 @@ Uvicorn provides HTTP access logs and application error output. Additional appli
 | Yerassyl | 240107092 | Initial architecture decision documentation | [Architecture decision record](https://github.com/Saberxtm/Library-Seat-Reservation-System/commit/f84ba94) |
 | Assylbek | 240107068 | Repository management, event-driven implementation, database integration tests and final documentation | [Creation event](https://github.com/Saberxtm/Library-Seat-Reservation-System/commit/387e4bc), [Cancellation event](https://github.com/Saberxtm/Library-Seat-Reservation-System/commit/a9d8280), [Integration tests](https://github.com/Saberxtm/Library-Seat-Reservation-System/commit/5c55c45) |
 
-The original team responsibilities are recorded in the project documentation. Repository changes were uploaded through a shared contributor account. Individual contributions should be confirmed by the team.
-
 ## 12. Known Limitations
 
 - Authentication and authorization are not implemented.
