@@ -1,8 +1,10 @@
 from pathlib import Path
+from datetime import date, time
+
+from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from repository import (
     ReservationRepository,
@@ -27,6 +29,10 @@ from consumers import (
 app = FastAPI(
     title="Library Seat Reservation System"
 )
+
+
+# Frontend configuration
+
 FRONTEND_DIR = Path(__file__).resolve().parent / "frontend"
 
 app.mount(
@@ -35,9 +41,15 @@ app.mount(
     name="static"
 )
 
+
+# Database repositories
+
 repository = ReservationRepository()
 seat_repository = SeatRepository()
 notification_repository = NotificationRepository()
+
+
+# Event-driven communication
 
 event_bus = EventBus()
 
@@ -62,18 +74,25 @@ event_bus.subscribe(
 service = ReservationService(repository, event_bus)
 
 
-class Reservation(BaseModel):
-    student_id: int
-    seat_id: int
-    date: str
-    time: str
+# Request validation
 
+class Reservation(BaseModel):
+    student_id: int = Field(gt=0)
+    seat_id: int = Field(gt=0)
+    date: date
+    time: time
+
+
+# Frontend endpoint
 
 @app.get("/")
 def home():
     return FileResponse(
         FRONTEND_DIR / "index.html"
     )
+
+
+# Retrieve library seats
 
 @app.get("/seats")
 def get_seats():
@@ -82,12 +101,24 @@ def get_seats():
     }
 
 
+# Create reservation
+
 @app.post("/reservations", status_code=201)
 def create_reservation(reservation: Reservation):
 
     try:
+        reservation_data = reservation.model_dump()
+
+        reservation_data["date"] = (
+            reservation.date.isoformat()
+        )
+
+        reservation_data["time"] = (
+            reservation.time.strftime("%H:%M")
+        )
+
         result = service.create(
-            reservation.model_dump(),
+            reservation_data,
             seat_repository.get_all()
         )
 
@@ -110,12 +141,16 @@ def create_reservation(reservation: Reservation):
         )
 
 
+# Retrieve reservations
+
 @app.get("/reservations")
 def get_reservations():
     return {
         "reservations": repository.get_all()
     }
 
+
+# Retrieve persistent notifications
 
 @app.get("/notifications")
 def get_notifications():
@@ -129,6 +164,8 @@ def get_notifications():
     }
 
 
+# Cancel reservation
+
 @app.delete("/reservations/{reservation_id}")
 def cancel_reservation(reservation_id: int):
 
@@ -141,6 +178,7 @@ def cancel_reservation(reservation_id: int):
         }
 
     except ValueError as error:
+
         raise HTTPException(
             status_code=404,
             detail=str(error)

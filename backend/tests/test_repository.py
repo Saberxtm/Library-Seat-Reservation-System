@@ -1,21 +1,34 @@
-
 import pytest
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
+
 from database import Base
+from models import Seat
 from repository import ReservationRepository
+
 import repository
 
 
 @pytest.fixture
 def repo(tmp_path, monkeypatch):
+
     engine = create_engine(
         f"sqlite:///{tmp_path / 'test.db'}"
     )
 
+    @event.listens_for(engine, "connect")
+    def enable_foreign_keys(dbapi_connection, connection_record):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+
     Base.metadata.create_all(engine)
 
     TestSession = sessionmaker(bind=engine)
+
+    with TestSession() as db:
+        db.add(Seat(id=1, number=101))
+        db.commit()
 
     monkeypatch.setattr(
         repository, "SessionLocal", TestSession
@@ -27,6 +40,7 @@ def repo(tmp_path, monkeypatch):
 
 
 def test_database_persistence(repo):
+
     reservation = {
         "student_id": 123,
         "seat_id": 1,
@@ -43,6 +57,7 @@ def test_database_persistence(repo):
 
 
 def test_database_duplicate_booking(repo):
+
     reservation = {
         "student_id": 123,
         "seat_id": 1,
@@ -52,13 +67,17 @@ def test_database_duplicate_booking(repo):
 
     repo.save(reservation)
 
-    with pytest.raises(ValueError, match="Seat is already reserved"):
+    with pytest.raises(
+        ValueError,
+        match="Seat is already reserved"
+    ):
         repo.save(reservation)
 
     assert len(repo.get_all()) == 1
 
 
 def test_database_cancellation(repo):
+
     reservation = {
         "student_id": 123,
         "seat_id": 1,
