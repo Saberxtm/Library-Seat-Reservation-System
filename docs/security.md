@@ -43,3 +43,29 @@ These tests verify that invalid seats and duplicate bookings are rejected.
 ## Current Limitation
 
 Authentication and authorization are not implemented. The system should not be publicly deployed or used with real student data until these controls are introduced.
+
+## PostgreSQL Security
+
+The database password is provided through the DB_PASSWORD
+environment variable and is not hardcoded in the application.
+
+The database uses uniqueness constraints and foreign key
+constraints to maintain data integrity.
+
+The frontend communicates with FastAPI rather than accessing
+PostgreSQL directly.
+
+The local prototype currently uses the PostgreSQL
+administrative account. A restricted application-specific
+database account is recommended for production.
+
+## Frontend Security
+
+Student ID input is not authentication.
+
+Filtering reservations and notifications in the frontend
+does not provide authorization.
+
+The backend must implement authentication and ownership
+verification before the application can safely handle
+real student data or be publicly deployed.

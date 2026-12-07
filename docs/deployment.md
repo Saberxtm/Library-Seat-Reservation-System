@@ -2,108 +2,156 @@
 
 ## Deployment Option
 
-The Library Seat Reservation System supports reproducible local deployment.
+Option B - Reproducible local deployment.
 
 ## Required Software
 
-- Python 3.8.6 (currently tested version)
+- Python
+- PostgreSQL 18
 - Git
-- Python pip
+- pip
 - Web browser
 
-A separate database server is not required.
+Python 3.8.6 was used during development.
+A supported Python version is recommended for future use.
 
 ## 1. Clone the Repository
 
-```bash
-git clone -b milestone-4 https://github.com/Saberxtm/Library-Seat-Reservation-System.git
+```powershell
+git clone -b frontend-postgresql https://github.com/Saberxtm/Library-Seat-Reservation-System.git
 cd Library-Seat-Reservation-System
-cd backend
 ```
 
 ## 2. Create a Virtual Environment
 
-```bash
-python -m venv .venv
-```
-
-Activate the environment on Windows PowerShell:
-
 ```powershell
+python -m venv .venv
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
-```
-
-On Linux or macOS:
-
-```bash
-source .venv/bin/activate
 ```
 
 ## 3. Install Dependencies
 
-```bash
-python -m pip install -r requirements.txt
+For the tested Python 3.8 environment:
+
+```powershell
+python -m pip install --upgrade "pip==25.0.1"
+python -m pip install --upgrade setuptools wheel
+python -m pip install -r backend/requirements.txt
 ```
 
-## 4. Initialize the Database
+## 4. Configure PostgreSQL
 
-```bash
-python create_tables.py
+Ensure the PostgreSQL service is running.
+
+```powershell
+Get-Service *postgres*
 ```
 
-The application automatically creates the SQLite database and required reservation table if they do not exist.
+Connect to PostgreSQL:
 
-## 5. Build
-
-No separate compilation or build command is required because the backend is implemented in Python.
-
-## 6. Run Automated Tests
-
-```bash
-python -m pytest -v
+```powershell
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -h localhost -p 5432
 ```
 
-Expected result: 10 passed.
+Create the database if it does not already exist:
 
-The repository integration tests use temporary SQLite databases to avoid modifying application data.
+```sql
+CREATE DATABASE library_db;
+```
 
-## 7. Start the Application
+Exit PostgreSQL:
 
-```bash
+```sql
+\q
+```
+
+## 5. Configure Environment Variables
+
+```powershell
+$env:DB_PASSWORD = Read-Host "Enter PostgreSQL password"
+```
+
+The password must be configured in each new terminal
+session. Database credentials must not be committed
+to version control.
+
+## 6. Initialize the Database
+
+From the project root:
+
+```powershell
+python backend/create_tables.py
+```
+
+The initialization script creates the required tables
+and inserts the initial library seats.
+
+Existing records are not deleted.
+
+## 7. Run Automated Tests
+
+```powershell
+cd backend
+python -m pytest tests -v
+```
+
+Latest locally verified result:
+
+12 passed in 0.71s.
+
+## 8. Start the Application
+
+```powershell
 python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-## 8. Access the Application
+## 9. Access the Application
 
-Application URL: http://127.0.0.1:8000
+Student website:
 
-API documentation: http://127.0.0.1:8000/docs
+http://127.0.0.1:8000
 
-OpenAPI specification: http://127.0.0.1:8000/openapi.json
+Swagger API documentation:
 
-## Environment Variables
+http://127.0.0.1:8000/docs
 
-No environment variables are required for the current local prototype.
+OpenAPI specification:
 
-The SQLite database connection is configured in database.py.
+http://127.0.0.1:8000/openapi.json
 
-## Database
+## 10. Database Persistence
 
-SQLite stores reservation records in the backend/library.db file.
+PostgreSQL runs independently as a Windows service.
 
-The database file is generated locally and is excluded from version control.
+Stopping FastAPI does not delete database records.
 
-## Security Considerations
+Seats, reservations and notifications are stored
+persistently in PostgreSQL.
 
-The server binds to localhost for local demonstration. The current prototype does not implement authentication or authorization and should not be exposed publicly.
+The frontend does not require a separate server or
+build command.
 
-## Deployment Diagram
+## 11. Restarting the Application
+
+To stop FastAPI, press Ctrl+C.
+
+To start it again from the backend directory:
+
+```powershell
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+Stored database records remain available.
+
+## 12. Security Considerations
+
+The application binds to localhost.
+
+Authentication and authorization are not implemented.
+
+Only demonstration data should be used.
+
+## 13. Deployment Diagram
 
 [View Deployment Diagram](diagrams/deployment-diagram.md)
-
-## Known Limitations
-
-- Notifications and processed event IDs are stored in memory.
-- Notification history is lost when the application restarts.
-- No separate production frontend is implemented.
-- The application is intended for local academic demonstration rather than production deployment.

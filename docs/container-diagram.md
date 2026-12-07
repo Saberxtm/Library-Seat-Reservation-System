@@ -1,38 +1,11 @@
-# Container Diagram — Library Seat Reservation System
+# Container Diagram
 
-## Containers
+The current container diagram is available here:
 
-| Container | Responsibility |
-|---|---|
-| Web Application | Provides the interface for students and library staff. |
-| Backend API | Handles reservations, validates availability, prevents overlapping bookings, and enforces access rules. |
-| Database | Stores seats, reservation records, and necessary user references. |
+[Updated Container Diagram](diagrams/container-diagram.md)
 
-## Diagram
+The previous architecture proposal included React and
+university authentication. The implemented prototype
+uses HTML, CSS, JavaScript, FastAPI and PostgreSQL.
 
-```mermaid
-flowchart TB
-    Users["Student / Library Staff"]
-
-    subgraph System["Library Seat Reservation System"]
-        Web["Web Application<br/>React"]
-        API["Backend API<br/>Python + FastAPI"]
-        DB[("Database<br/>PostgreSQL")]
-
-        Web -->|"HTTPS / JSON requests"| API
-        API -->|"SQL queries"| DB
-    end
-
-    Auth["University Authentication Service"]
-
-    Users -->|"Uses browser over HTTPS"| Web
-    API -->|"Authentication requests"| Auth
-    Auth -->|"Identity and role verification"| API
-```
-
-## Relationships
-
-1. Students and library staff use the web application through a browser.
-2. The web application sends HTTPS/JSON requests to the backend API.
-3. The backend API reads and writes seat and reservation data in PostgreSQL.
-4. The backend API communicates with the university authentication service to verify user identity and roles.
+University authentication remains a future improvement.

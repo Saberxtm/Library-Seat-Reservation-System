@@ -2,9 +2,15 @@
 
 ## 1. Architecture Overview
 
-The Library Seat Reservation System uses a layered monolithic architecture with in-process event-driven communication.
+The Library Seat Reservation System uses a layered monolithic
+architecture with in-process event-driven communication.
 
-The backend is implemented using Python and FastAPI. SQLAlchemy provides database access, and SQLite stores reservation records. Users interact with the system through REST API endpoints and Swagger UI.
+The frontend is implemented using HTML, CSS and JavaScript.
+The backend uses Python and FastAPI. SQLAlchemy and psycopg2
+provide database access to PostgreSQL.
+
+The frontend is served directly by FastAPI and communicates
+with the backend through REST API requests.
 
 ## 2. Architecture Diagrams
 
@@ -14,70 +20,103 @@ The backend is implemented using Python and FastAPI. SQLAlchemy provides databas
 
 ## 3. Main Components
 
-**API Layer:** Receives HTTP requests, validates request structures and returns responses.
+- Web Frontend: Provides visual seat selection, reservation
+  management and notification history.
+- API Layer: Handles HTTP requests and request validation.
+- ReservationService: Implements reservation business rules.
+- ReservationRepository: Manages reservation database operations.
+- SeatRepository: Retrieves library seats.
+- NotificationRepository: Stores and retrieves notifications.
+- EventBus: Publishes domain events to subscribed consumers.
+- NotificationConsumer: Handles reservation creation events.
+- CancellationConsumer: Handles reservation cancellation events.
+- PostgreSQL: Persistently stores seats, reservations,
+  notifications and unique event identifiers.
 
-**ReservationService:** Handles reservation creation, cancellation, seat validation and duplicate-booking prevention.
+## 4. Design Patterns
 
-**ReservationRepository:** Handles database operations and separates business logic from database access.
+### Repository Pattern
 
-**EventBus:** Publishes events and distributes them to subscribed consumers.
+Separates database operations from business logic.
 
-**NotificationConsumer:** Creates confirmation notifications after successful reservations.
+### Dependency Injection
 
-**CancellationConsumer:** Creates notifications after successful cancellations.
+Services and consumers receive their dependencies externally,
+allowing dependencies to be replaced during automated testing.
 
-**SQLite Database:** Stores reservation records and enforces unique bookings for the same seat, date and time.
+### Publisher-Subscriber Pattern
 
-## 4. Architecture Changes Since Milestone 3
+The ReservationService publishes events through EventBus.
 
-### Change 1: Event-driven communication
+Notification consumers subscribe to ReservationCreated and
+ReservationCancelled events.
 
-ReservationCreated and ReservationCancelled events were introduced.
+## 5. Persistent Database
 
-Previously, the reservation service was responsible primarily for reservation operations. The new event bus allows notification behavior to be separated from the main business logic.
+PostgreSQL stores application data independently of the
+FastAPI process.
 
-This change improves maintainability, extensibility and separation of concerns. New consumers can be introduced without directly modifying the reservation service.
+The database contains three tables:
 
-### Change 2: Idempotent event consumers
+- seats
+- reservations
+- notifications
 
-Both notification consumers maintain a collection of processed event IDs.
+A unique constraint prevents duplicate bookings for the
+same seat, date and time.
 
-When the same event is delivered more than once, the consumer ignores the repeated event.
+A unique event_id prevents duplicate notifications when
+the same event is delivered repeatedly.
 
-This change improves reliability and prevents duplicate notifications during repeated event delivery within the running application process.
+## 6. Architecture Evolution
 
-### Change 3: Cancellation workflow
+### Milestone 3
 
-The system now supports reservation cancellation through a DELETE API endpoint.
+- Introduced reservation business logic.
+- Implemented the Repository Pattern.
+- Added database persistence.
 
-After successful database deletion, the reservation service publishes a ReservationCancelled event.
+### Milestone 4
 
-This change supports the cancellation requirement while keeping notification logic separate from reservation logic.
+- Introduced in-process event-driven communication.
+- Added reservation cancellation.
+- Added confirmation and cancellation consumers.
+- Implemented event idempotency.
 
-### Change 4: Local database configuration
+### Post-Milestone 4 Improvements
 
-The current implementation uses SQLite for local deployment.
+- Added a visual frontend.
+- Configured PostgreSQL as the application database.
+- Added persistent seat and notification storage.
+- Introduced database-based event idempotency.
+- Added persistence tests.
 
-This simplifies installation and removes the need to configure a separate database server. SQLAlchemy maintains separation between the application and database access logic.
+## 7. Quality Attributes
 
-This decision improves deployment reproducibility for the academic prototype.
+- Maintainability: Separated component responsibilities.
+- Testability: Fake repositories and isolated test databases.
+- Reliability: Database constraints and persistent storage.
+- Usability: Visual reservation interface.
+- Extensibility: Additional event consumers can be introduced.
+- Deployability: Reproducible local deployment.
 
-## 5. Quality Attributes
+## 8. Automated Testing
 
-- Maintainability: Responsibilities are separated into API, service, repository and consumer components.
-- Testability: Dependencies can be replaced with fake repositories and isolated test databases.
-- Reliability: Database uniqueness constraints prevent duplicate bookings, while event consumers handle repeated events.
-- Deployability: The application runs locally without requiring external infrastructure.
-- Extensibility: Additional event consumers can be introduced without changing the main reservation workflow.
+The latest locally verified result is:
 
-## 6. Automated Testing
+12 passed in 0.71s.
 
-The project contains ten passing automated tests covering reservation creation, invalid seats, duplicate bookings, cancellation, event processing, repeated event delivery and database integration.
+Automated tests cover reservation logic, cancellation,
+event handling, duplicate protection and persistence
+across database reconnections.
 
-## 7. Known Architectural Limitations
+Database integration tests use isolated SQLite databases.
 
-- Notifications and processed event IDs are stored in memory and are lost after application restart.
-- Event delivery is synchronous and does not provide persistent messaging or automatic retries.
+## 9. Known Limitations
+
 - Authentication and authorization are not implemented.
-- The current user interface is Swagger UI rather than a separate frontend application.
-- Database operations and event publication are not part of a single atomic transaction.
+- Event delivery is synchronous and operates in memory.
+- Database writes and event publication are not atomic.
+- Automatic event retries are not implemented.
+- PostgreSQL must be running for database access.
+- The system is intended for local academic demonstration.

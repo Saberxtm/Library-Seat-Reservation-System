@@ -2,72 +2,82 @@
 
 ## Overview
 
-The observability plan helps the development team understand system behavior, detect failures and investigate reservation problems.
+Observability helps the development team investigate
+reservation problems, database errors and event processing
+failures.
 
 ## Current Observability
 
-Uvicorn provides server startup messages, HTTP access logs and application error output.
+Uvicorn provides:
 
-The GET /notifications endpoint allows developers to inspect confirmation and cancellation notifications during application execution.
+- Server startup messages.
+- HTTP access logs.
+- HTTP response status codes.
+- Application error output.
+
+The GET /notifications endpoint provides access to
+persistent confirmation and cancellation notifications.
+
+PostgreSQL records can also be inspected directly.
 
 ## Planned Application Logs
 
-The following events should be recorded using Python's logging module:
-
 | Event | Log Level |
 |---|---|
-| Successful reservation creation | INFO |
-| Successful reservation cancellation | INFO |
+| Reservation created | INFO |
+| Reservation cancelled | INFO |
 | Invalid seat request | WARNING |
 | Duplicate booking rejected | WARNING |
 | Duplicate event ignored | INFO |
-| Database operation failure | ERROR |
-| Event consumer failure | ERROR |
+| Database connection failure | ERROR |
+| Notification processing failure | ERROR |
 
-Logs should include timestamps, operation names, reservation IDs and event IDs where applicable.
+Logs should include timestamps, reservation IDs and event IDs
+where applicable.
 
-Passwords, authentication tokens and unnecessary personal information must not be logged.
+Passwords and unnecessary personal information must not be
+included in logs.
 
 ## Planned Metrics
 
 | Metric | Purpose |
 |---|---|
-| Successful reservations per hour | Monitor system usage |
-| Rejected reservations per hour | Identify booking conflicts |
-| Database errors per hour | Detect database problems |
-| Failed event processing count | Detect notification failures |
-| Average API response time | Monitor application performance |
+| Successful reservations | Monitor system usage |
+| Rejected reservations | Identify booking conflicts |
+| Cancellation count | Monitor reservation changes |
+| Database errors | Detect database problems |
+| Notification failures | Detect event processing problems |
+| API response time | Monitor performance |
 
 ## Failure Detection
 
-### Duplicate Booking
-
-The application rejects the request with HTTP status 409. The rejection can be observed in HTTP access logs.
-
-A planned warning log would provide additional information about the rejected operation.
-
 ### Database Failure
 
-Unexpected database errors can be detected through application error output and HTTP 500 responses.
+If PostgreSQL becomes unavailable, database operations
+cannot be completed.
 
-The team would investigate the database connection, database file and failed operation.
+Developers should inspect application errors and the
+PostgreSQL service status.
+
+### Duplicate Booking
+
+The API rejects duplicate reservations with HTTP 409 Conflict.
 
 ### Notification Failure
 
-A reservation may be saved successfully while event processing fails because database persistence and event publication are separate operations.
+A reservation may be committed successfully while its
+notification fails because the operations use separate
+transactions.
 
-The planned monitoring approach records event processing failures and compares successful reservation operations with generated notifications.
+## Persistence
 
-## Monitoring Approach
-
-For the current prototype, the development team can inspect terminal output, API responses and notification records.
-
-A dedicated monitoring platform is not required.
-
-Future improvements may include structured application logging, persistent event tracking and automated alerts.
+Notification records and unique event IDs are stored in
+PostgreSQL and remain available after application restarts.
 
 ## Known Limitations
 
-Custom application metrics, automated alerts and distributed tracing are not currently implemented.
-
-Notification records and processed event IDs are stored in memory and are lost after application restart.
+- Custom monitoring metrics are not implemented.
+- Automated alerts are not implemented.
+- Distributed tracing is not implemented.
+- Durable event delivery and automatic retries
+  are not implemented.
