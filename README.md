@@ -751,16 +751,15 @@ These additional metrics are proposed monitoring improvements and are not all co
 
 | Member | Student ID | Contribution | Repository Evidence |
 |---|---|---|---|
-| Dias | 240107070 | Problem definition and functional requirements | [README update](https://github.com/Saberxtm/Library-Seat-Reservation-System/commit/9761469) |
+| Dias | 240107070 | Problem definition and functional requirements, backend development | [README update](https://github.com/Saberxtm/Library-Seat-Reservation-System/commit/9761469) |
 | Kazbekbi | 240107060 | Initial container, component diagrams and system boundaries | [Container diagram](https://github.com/Saberxtm/Library-Seat-Reservation-System/commit/823e87e) |
-| Yerassyl | 240107092 | Initial architecture decision documentation | [Architecture decision record](https://github.com/Saberxtm/Library-Seat-Reservation-System/commit/f84ba94) |
-| Assylbek | 240107068 | Repository management, event-driven implementation, database integration tests, frontend implementation, PostgreSQL integration and final documentation | [Creation event](https://github.com/Saberxtm/Library-Seat-Reservation-System/commit/387e4bc), [Cancellation event](https://github.com/Saberxtm/Library-Seat-Reservation-System/commit/a9d8280), [Integration tests](https://github.com/Saberxtm/Library-Seat-Reservation-System/commit/5c55c45) |
+| Yerassyl | 240107092 | Initial architecture decision documentation, frontend implementation| [Architecture decision record](https://github.com/Saberxtm/Library-Seat-Reservation-System/commit/f84ba94) |
+| Assylbek | 240107068 | Repository management, event-driven implementation, database integration tests, PostgreSQL integration and final documentation | [Creation event](https://github.com/Saberxtm/Library-Seat-Reservation-System/commit/387e4bc), [Cancellation event](https://github.com/Saberxtm/Library-Seat-Reservation-System/commit/a9d8280), [Integration tests](https://github.com/Saberxtm/Library-Seat-Reservation-System/commit/5c55c45) |
 
 ## 15. Known Limitations
 
 - Authentication and authorization are not implemented.
 - Student ID input does not verify the student's identity.
-- Reservation ownership is not enforced by the backend.
 - Event publication and database operations are not atomic. If a notification consumer fails, the error is logged and the reservation is kept, but the notification is not retried.
 - Reservation and notification operations use separate database transactions.
 - The EventBus operates in memory and does not support persistent messaging or automatic retries.
@@ -769,9 +768,6 @@ These additional metrics are proposed monitoring improvements and are not all co
 - The frontend currently supports a simplified library layout.
 - The frontend uses predefined reservation time slots.
 - Automated database integration tests use SQLite rather than PostgreSQL.
-- PostgreSQL requires a running database service for application access.
-- The local deployment uses the PostgreSQL administrative account; a restricted database account is recommended for production.
-- Python 3.8 is no longer supported with security updates.
 - Existing records from the previous SQLite database are not automatically migrated.
 - The system is intended for local academic demonstration.
 - Public cloud deployment is not implemented.
@@ -785,11 +781,9 @@ These additional metrics are proposed monitoring improvements and are not all co
 - Support additional library floors and study areas.
 - Add persistent reservation history.
 - Implement email or SMS notifications.
-- Implement reliable event delivery using the Transactional Outbox Pattern.
 - Add automated PostgreSQL integration tests.
 - Introduce database backup and recovery procedures.
 - Add application monitoring and structured logging.
-- Upgrade to a supported Python version.
 - Deploy the application to a cloud environment.
 
 ## 17. AI Use Disclosure
