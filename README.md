@@ -571,18 +571,6 @@ Run the following command from the backend directory:
 python -m pytest tests -v
 ```
 
-Run the tests and record the latest result here:
-
-```text
-<<<<<<< ours
-21 passed in 1.90s
-=======
-<number> passed
->>>>>>> theirs
-```
-
-The test suite does not require DB_PASSWORD or a running PostgreSQL server.
-
 ### Implemented Tests
 
 | Test | Protected Behavior |
