@@ -3,6 +3,7 @@ from sqlalchemy import (
     Integer,
     String,
     UniqueConstraint,
+    Index,
     ForeignKey
 )
 from database import Base
@@ -32,6 +33,12 @@ class Reservation(Base):
         UniqueConstraint(
             "seat_id", "date", "time",
             name="unique_seat_reservation"
+        ),
+        # A student can hold only one seat per time slot
+        Index(
+            "unique_student_reservation",
+            "student_id", "date", "time",
+            unique=True
         ),
     )
 

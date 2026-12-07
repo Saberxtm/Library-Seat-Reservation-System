@@ -1,7 +1,24 @@
+from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
+
 from database import engine, Base, SessionLocal
 from models import Seat, Reservation, Notification
 
 Base.metadata.create_all(bind=engine)
+
+# create_all() does not add new indexes to tables that already exist,
+# so add the one-seat-per-student-per-slot rule to older databases.
+try:
+    with engine.begin() as connection:
+        connection.execute(text(
+            "CREATE UNIQUE INDEX IF NOT EXISTS unique_student_reservation "
+            "ON reservations (student_id, date, time)"
+        ))
+except IntegrityError:
+    print(
+        "Warning: some students already hold several seats in the same "
+        "time slot. Remove the duplicates and run this script again."
+    )
 
 with SessionLocal() as db:
 

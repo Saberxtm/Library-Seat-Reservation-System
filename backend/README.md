@@ -1,4 +1,4 @@
-# Backend - Library Seat Reservation System
+﻿# Backend - Library Seat Reservation System
 
 ## Status
 
@@ -20,6 +20,8 @@ Implemented academic prototype.
 - Create reservations.
 - Validate seat identifiers.
 - Prevent duplicate bookings.
+- Allow one seat per student per time slot.
+- Validate reservation dates and time slots.
 - Cancel reservations.
 - Publish reservation events.
 - Process confirmation and cancellation notifications.
@@ -28,7 +30,8 @@ Implemented academic prototype.
 
 ## Main Components
 
-- main.py: API endpoints and frontend hosting.
+- main.py: API endpoints, request validation and frontend hosting.
+- exceptions.py: Reservation error types mapped to HTTP status codes.
 - services.py: Business logic.
 - repository.py: Database operations.
 - models.py: Database models.
@@ -55,9 +58,13 @@ Run these commands from the backend directory.
 python -m pytest tests -v
 ```
 
+<<<<<<< ours
 Latest locally verified result:
 
-12 passed in 0.71s.
+21 passed in 1.90s.
+=======
+The tests use temporary SQLite databases, so DB_PASSWORD and a running PostgreSQL server are not required.
+>>>>>>> theirs
 
 ## Application URLs
 

@@ -12,13 +12,15 @@ const reserveButton = document.getElementById("reserveButton");
 
 // Configure date and time options
 
-const today = new Date();
+function localDateString(day) {
+    return [
+        day.getFullYear(),
+        String(day.getMonth() + 1).padStart(2, "0"),
+        String(day.getDate()).padStart(2, "0")
+    ].join("-");
+}
 
-const localDate = [
-    today.getFullYear(),
-    String(today.getMonth() + 1).padStart(2, "0"),
-    String(today.getDate()).padStart(2, "0")
-].join("-");
+const localDate = localDateString(new Date());
 
 dateInput.value = localDate;
 dateInput.min = localDate;
@@ -38,17 +40,60 @@ for (let hour = 8; hour <= 20; hour++) {
 
 async function request(url, options = {}) {
     const response = await fetch(url, options);
-    const data = await response.json();
+
+    // Server errors (e.g. 500) may not return JSON
+    const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-        throw new Error(
-            typeof data.detail === "string"
-                ? data.detail
-                : "Request failed"
-        );
+        throw new Error(describeError(data.detail, response.status));
     }
 
     return data;
+}
+
+
+// Turn a FastAPI error into a readable message
+
+function describeError(detail, status) {
+    if (typeof detail === "string") {
+        return detail;
+    }
+
+    // 422 validation errors arrive as a list
+    if (Array.isArray(detail) && detail.length > 0) {
+        return detail
+            .map(item => String(item.msg).replace(/^Value error, /, ""))
+            .join(" ");
+    }
+
+    return "Request failed (HTTP " + status + ")";
+}
+
+
+// Disable time slots that have already passed today
+
+function updateTimeOptions() {
+    const now = new Date();
+    const isToday = dateInput.value === localDateString(now);
+
+    Array.from(timeInput.options).forEach(option => {
+        const hour = Number(option.value.slice(0, 2));
+        option.disabled = isToday && hour < now.getHours();
+    });
+
+    if (timeInput.selectedOptions[0]?.disabled) {
+        const firstOpen = Array.from(timeInput.options)
+            .find(option => !option.disabled);
+
+        if (firstOpen) {
+            timeInput.value = firstOpen.value;
+        }
+    }
+
+    // Keep the reserve button off when no slot is left today
+    timeInput.dataset.noSlots =
+        Array.from(timeInput.options).every(o => o.disabled)
+            ? "true" : "";
 }
 
 
@@ -156,7 +201,8 @@ function renderSeats() {
     reserveButton.disabled =
         busy || !seat || !studentInput.value ||
         !studentInput.checkValidity() ||
-        !dateInput.value || !dateInput.checkValidity();
+        !dateInput.value || !dateInput.checkValidity() ||
+        timeInput.dataset.noSlots === "true";
 }
 
 
@@ -352,6 +398,7 @@ studentInput.addEventListener("input", render);
 
 dateInput.addEventListener("change", () => {
     selectedSeat = null;
+    updateTimeOptions();
     renderSeats();
 });
 
@@ -365,6 +412,8 @@ reserveButton.addEventListener("click", createReservation);
 
 // Load data when website opens
 
+updateTimeOptions();
+
 loadData().catch(error => {
     showMessage("Could not load data: " + error.message, false);
 });
@@ -374,6 +423,7 @@ loadData().catch(error => {
 
 setInterval(() => {
     if (!busy) {
+        updateTimeOptions();
         loadData().catch(error => {
             showMessage(error.message, false);
         });

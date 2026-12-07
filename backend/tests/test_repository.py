@@ -91,3 +91,36 @@ def test_database_cancellation(repo):
 
     assert deleted["id"] == saved["id"]
     assert len(repo.get_all()) == 0
+
+
+def test_database_student_double_booking(repo):
+
+    with repository.SessionLocal() as db:
+        db.add(Seat(id=2, number=102))
+        db.commit()
+
+    repo.save({
+        "student_id": 123,
+        "seat_id": 1,
+        "date": "2026-12-01",
+        "time": "10:00"
+    })
+
+    with pytest.raises(
+        ValueError,
+        match="Student already has a reservation at this time"
+    ):
+        repo.save({
+            "student_id": 123,
+            "seat_id": 2,
+            "date": "2026-12-01",
+            "time": "10:00"
+        })
+
+    assert len(repo.get_all()) == 1
+
+
+def test_database_cancel_missing_reservation(repo):
+
+    with pytest.raises(ValueError, match="Reservation not found"):
+        repo.delete(999)

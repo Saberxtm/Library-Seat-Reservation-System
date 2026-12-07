@@ -77,3 +77,31 @@ def test_double_booking():
         service.create(reservation.copy(), seats)
 
     assert len(repo.get_all()) == 1
+
+
+# Test 4: A student cannot hold two seats in the same time slot
+def test_student_double_booking():
+    repo = FakeRepository()
+    service = ReservationService(repo)
+
+    seats = [{"id": 1, "number": 101}, {"id": 2, "number": 102}]
+
+    reservation = {
+        "student_id": 123,
+        "seat_id": 1,
+        "date": "2026-11-12",
+        "time": "10:00"
+    }
+
+    service.create(reservation.copy(), seats)
+
+    second = reservation.copy()
+    second["seat_id"] = 2
+
+    with pytest.raises(
+        ValueError,
+        match="Student already has a reservation at this time"
+    ):
+        service.create(second, seats)
+
+    assert len(repo.get_all()) == 1

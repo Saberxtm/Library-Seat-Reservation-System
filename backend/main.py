@@ -1,10 +1,10 @@
 from pathlib import Path
-from datetime import date, time
+from datetime import date, time, datetime
 
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from repository import (
     ReservationRepository,
@@ -13,6 +13,13 @@ from repository import (
 )
 
 from services import ReservationService
+
+from exceptions import (
+    SeatNotFound,
+    SeatAlreadyReserved,
+    StudentAlreadyBooked,
+    ReservationNotFound
+)
 
 from events import (
     EventBus,
@@ -76,11 +83,46 @@ service = ReservationService(repository, event_bus)
 
 # Request validation
 
+OPENING_HOUR = 8
+LAST_SLOT_HOUR = 20
+
+
 class Reservation(BaseModel):
     student_id: int = Field(gt=0)
     seat_id: int = Field(gt=0)
     date: date
     time: time
+
+    @field_validator("date")
+    @classmethod
+    def date_not_in_past(cls, value):
+        if value < date.today():
+            raise ValueError("Reservation date cannot be in the past")
+        return value
+
+    @field_validator("time")
+    @classmethod
+    def time_is_valid_slot(cls, value):
+        if (
+            value.minute != 0
+            or value.second != 0
+            or value.microsecond != 0
+            or not OPENING_HOUR <= value.hour <= LAST_SLOT_HOUR
+        ):
+            raise ValueError(
+                "Reservation time must be a full hour "
+                "between 08:00 and 20:00"
+            )
+        return value
+
+    @model_validator(mode="after")
+    def slot_not_started(self):
+        now = datetime.now()
+
+        if self.date == now.date() and self.time.hour < now.hour:
+            raise ValueError("This time slot has already passed")
+
+        return self
 
 
 # Frontend endpoint
@@ -127,14 +169,13 @@ def create_reservation(reservation: Reservation):
             "reservation": result
         }
 
-    except ValueError as error:
+    except SeatNotFound as error:
+        raise HTTPException(
+            status_code=404,
+            detail=str(error)
+        )
 
-        if str(error) == "Seat not found":
-            raise HTTPException(
-                status_code=404,
-                detail=str(error)
-            )
-
+    except (SeatAlreadyReserved, StudentAlreadyBooked) as error:
         raise HTTPException(
             status_code=409,
             detail=str(error)
@@ -177,8 +218,7 @@ def cancel_reservation(reservation_id: int):
             "reservation": result
         }
 
-    except ValueError as error:
-
+    except ReservationNotFound as error:
         raise HTTPException(
             status_code=404,
             detail=str(error)

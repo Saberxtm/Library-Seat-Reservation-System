@@ -1,5 +1,8 @@
+import logging
 from dataclasses import dataclass
 from datetime import datetime
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -30,4 +33,14 @@ class EventBus:
         for consumer, event_type in self.consumers:
 
             if event_type is None or isinstance(event, event_type):
-                consumer.handle(event)
+
+                # A failing consumer must not turn an already committed
+                # reservation into an API error, or stop other consumers.
+                try:
+                    consumer.handle(event)
+                except Exception:
+                    logger.exception(
+                        "Consumer %s failed to process event %s",
+                        type(consumer).__name__,
+                        event.eventId
+                    )

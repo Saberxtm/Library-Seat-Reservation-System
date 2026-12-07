@@ -65,3 +65,33 @@ def test_duplicate_delivery():
 
     assert len(consumer.notifications) == 1
     assert len(consumer.processedEvents) == 1
+
+
+class FailingConsumer:
+
+    def handle(self, event):
+        raise RuntimeError("Notification storage unavailable")
+
+
+def test_failing_consumer_does_not_break_reservation():
+    repository = FakeRepository()
+    bus = EventBus()
+    consumer = NotificationConsumer()
+
+    bus.subscribe(FailingConsumer())
+    bus.subscribe(consumer)
+
+    service = ReservationService(repository, bus)
+
+    reservation = {
+        "student_id": 10,
+        "seat_id": 1,
+        "date": "2026-11-24",
+        "time": "12:00"
+    }
+
+    result = service.create(reservation, [{"id": 1, "number": 101}])
+
+    assert result["id"] == 1
+    assert len(repository.reservations) == 1
+    assert len(consumer.notifications) == 1

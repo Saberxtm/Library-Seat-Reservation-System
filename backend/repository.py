@@ -1,6 +1,12 @@
 from sqlalchemy.exc import IntegrityError
 from models import Reservation, Seat, Notification
 from database import SessionLocal
+from exceptions import (
+    SeatNotFound,
+    SeatAlreadyReserved,
+    StudentAlreadyBooked,
+    ReservationNotFound
+)
 
 
 class ReservationRepository:
@@ -36,7 +42,7 @@ class ReservationRepository:
 
             except IntegrityError:
                 db.rollback()
-                raise ValueError("Seat is already reserved")
+                raise self._conflict_reason(db, reservation)
 
             db.refresh(new_reservation)
 
@@ -48,6 +54,30 @@ class ReservationRepository:
                 "time": new_reservation.time
             }
 
+    @staticmethod
+    def _conflict_reason(db, reservation):
+        # Work out which database constraint rejected the insert,
+        # so the API can return an accurate error message.
+        slot = db.query(Reservation).filter_by(
+            date=reservation["date"],
+            time=reservation["time"]
+        )
+
+        if slot.filter_by(
+            seat_id=reservation["seat_id"]
+        ).first() is not None:
+            return SeatAlreadyReserved()
+
+        if slot.filter_by(
+            student_id=reservation["student_id"]
+        ).first() is not None:
+            return StudentAlreadyBooked()
+
+        if db.get(Seat, reservation["seat_id"]) is None:
+            return SeatNotFound()
+
+        return SeatAlreadyReserved()
+
     def delete(self, reservation_id):
         with SessionLocal() as db:
             reservation = db.query(Reservation).filter(
@@ -55,7 +85,7 @@ class ReservationRepository:
             ).first()
 
             if reservation is None:
-                raise ValueError("Reservation not found")
+                raise ReservationNotFound()
 
             result = {
                 "id": reservation.id,

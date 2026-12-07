@@ -5,6 +5,11 @@ from events import (
     ReservationCancelled,
     EventBus
 )
+from exceptions import (
+    SeatNotFound,
+    SeatAlreadyReserved,
+    StudentAlreadyBooked
+)
 
 
 class ReservationService:
@@ -15,22 +20,25 @@ class ReservationService:
 
     def create(self, reservation, seats):
 
-        seat_exists = False
-
-        for seat in seats:
-            if seat["id"] == reservation["seat_id"]:
-                seat_exists = True
-
-        if not seat_exists:
-            raise ValueError("Seat not found")
+        if not any(
+            seat["id"] == reservation["seat_id"] for seat in seats
+        ):
+            raise SeatNotFound()
 
         for existing in self.repository.get_all():
-            if (
-                existing["seat_id"] == reservation["seat_id"]
-                and existing["date"] == reservation["date"]
+            same_slot = (
+                existing["date"] == reservation["date"]
                 and existing["time"] == reservation["time"]
-            ):
-                raise ValueError("Seat is already reserved")
+            )
+
+            if not same_slot:
+                continue
+
+            if existing["seat_id"] == reservation["seat_id"]:
+                raise SeatAlreadyReserved()
+
+            if existing["student_id"] == reservation["student_id"]:
+                raise StudentAlreadyBooked()
 
         result = self.repository.save(reservation)
 

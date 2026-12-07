@@ -1,4 +1,4 @@
-# Library Seat Reservation System
+﻿# Library Seat Reservation System
 
 ## 1. Project Overview
 
@@ -21,6 +21,8 @@ The system provides a visual web interface connected to a FastAPI backend and a 
 - Cancel reservations.
 - Reject reservations for nonexistent seats.
 - Prevent duplicate bookings for the same seat, date and time.
+- Prevent a student from reserving more than one seat in the same time slot.
+- Reject past dates, passed time slots and times outside 08:00–20:00 full-hour slots.
 - Generate reservation confirmation notifications.
 - Generate reservation cancellation notifications.
 - Prevent duplicate notifications during repeated event delivery.
@@ -85,6 +87,7 @@ flowchart TD
 - database.py: PostgreSQL database configuration.
 - events.py: Domain events and event bus.
 - consumers.py: Reservation confirmation and cancellation consumers.
+- exceptions.py: Reservation error types mapped to HTTP status codes.
 - create_tables.py: Database table creation and initial seat configuration.
 - index.html: Visual frontend structure.
 - style.css: Frontend styling and responsive layout.
@@ -153,6 +156,7 @@ Library-Seat-Reservation-System/
         database.py
         events.py
         consumers.py
+        exceptions.py
         create_tables.py
         requirements.txt
 
@@ -212,6 +216,19 @@ Unlike in-memory Python lists and sets, PostgreSQL stores records on disk. Store
 
 The database password is not stored directly in the source code.
 
+Every connection setting can be changed through environment variables, without editing the code:
+
+| Variable | Default |
+|---|---|
+| DB_USER | postgres |
+| DB_PASSWORD | (empty) |
+| DB_HOST | localhost |
+| DB_PORT | 5432 |
+| DB_NAME | library_db |
+| DATABASE_URL | Overrides all of the above when set |
+
+DB_PASSWORD is only needed to run the application against PostgreSQL. The automated tests use temporary SQLite databases and do not need it.
+
 ### Database Tables
 
 #### seats
@@ -236,6 +253,8 @@ Stores active student reservations.
 | time | Reservation time |
 
 A database uniqueness constraint prevents duplicate reservations for the same combination of seat_id, date and time.
+
+A second unique index (unique_student_reservation) prevents the same student from holding more than one seat for the same date and time. create_tables.py adds this index to existing databases as well.
 
 The seat_id column references the seats table through a foreign key.
 
@@ -452,7 +471,7 @@ No separate frontend server, Node.js installation or frontend build command is r
 
 ### Deployment Option
 
-Option B — Reproducible local deployment.
+Option B вЂ” Reproducible local deployment.
 
 The application can be deployed locally using Python, PostgreSQL and the provided installation instructions.
 
@@ -541,8 +560,8 @@ Seat availability is automatically refreshed every 10 seconds.
 | 200 OK | Successful retrieval or cancellation |
 | 201 Created | Reservation created successfully |
 | 404 Not Found | Seat or reservation does not exist |
-| 409 Conflict | Seat is already reserved |
-| 422 Unprocessable Entity | Invalid request structure |
+| 409 Conflict | Seat is already reserved, or the student already has a reservation in that time slot |
+| 422 Unprocessable Entity | Invalid request structure, invalid student ID, past date, passed time slot or time outside 08:00–20:00 full-hour slots |
 
 ## 10. Automated Testing
 
@@ -552,11 +571,17 @@ Run the following command from the backend directory:
 python -m pytest tests -v
 ```
 
-Latest verified test result:
+Run the tests and record the latest result here:
 
 ```text
-12 passed in 0.71s
+<<<<<<< ours
+21 passed in 1.90s
+=======
+<number> passed
+>>>>>>> theirs
 ```
+
+The test suite does not require DB_PASSWORD or a running PostgreSQL server.
 
 ### Implemented Tests
 
@@ -574,10 +599,28 @@ Latest verified test result:
 | test_database_cancellation | Database record deletion |
 | test_reservation_survives_restart | Reservation persistence across database reconnections |
 | test_notification_survives_restart | Notification persistence and idempotency across database reconnections |
+<<<<<<< ours
+=======
+| test_student_double_booking | One seat per student per time slot (business logic) |
+| test_failing_consumer_does_not_break_reservation | A failing event consumer does not break a saved reservation |
+| test_database_student_double_booking | One seat per student per time slot (database index) |
+| test_database_cancel_missing_reservation | Cancelling a nonexistent reservation is rejected |
+>>>>>>> theirs
+| test_frontend_available | Frontend HTML delivery |
+| test_get_seats | Seat retrieval through API |
+| test_create_reservation_api | Reservation and notification integration |
+| test_duplicate_reservation_api | HTTP 409 duplicate booking rejection |
+| test_invalid_seat_api | HTTP 404 invalid seat rejection |
+| test_invalid_student_id_api | HTTP 422 student ID validation |
+| test_invalid_date_api | HTTP 422 date validation |
+| test_invalid_time_api | HTTP 422 time validation |
+| test_cancel_reservation_api | Cancellation and notification integration |
 
 ### Testing Strategy
 
 Unit tests use fake repositories and in-memory notification consumers to isolate business logic.
+
+API tests use the FastAPI TestClient to verify endpoints, HTTP status codes and request validation.
 
 Database integration and persistence tests use isolated temporary SQLite databases to avoid modifying real PostgreSQL records.
 
@@ -690,6 +733,8 @@ Expected result:
 - Request structure validation.
 - Database password configuration through environment variables.
 - Separation between frontend and database access.
+- Date and time validation (no past dates, passed slots or times outside opening hours).
+- One reservation per student per time slot.
 - Parameterized database operations through SQLAlchemy.
 
 Authentication, ownership verification and role-based authorization remain planned improvements.
@@ -727,7 +772,7 @@ These additional metrics are proposed monitoring improvements and are not all co
 - Authentication and authorization are not implemented.
 - Student ID input does not verify the student's identity.
 - Reservation ownership is not enforced by the backend.
-- Event publication and database operations are not atomic.
+- Event publication and database operations are not atomic. If a notification consumer fails, the error is logged and the reservation is kept, but the notification is not retried.
 - Reservation and notification operations use separate database transactions.
 - The EventBus operates in memory and does not support persistent messaging or automatic retries.
 - Reservations use exact time slots rather than arbitrary overlapping time intervals.

@@ -1,4 +1,4 @@
-# Deployment Instructions
+﻿# Deployment Instructions
 
 ## Deployment Option
 
@@ -98,7 +98,7 @@ python -m pytest tests -v
 
 Latest locally verified result:
 
-12 passed in 0.71s.
+21 passed in 1.90s.
 
 ## 8. Start the Application
 
