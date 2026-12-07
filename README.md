@@ -471,7 +471,7 @@ No separate frontend server, Node.js installation or frontend build command is r
 
 ### Deployment Option
 
-Option B вЂ” Reproducible local deployment.
+Option B - Reproducible local deployment.
 
 The application can be deployed locally using Python, PostgreSQL and the provided installation instructions.
 
