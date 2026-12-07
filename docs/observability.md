@@ -63,10 +63,6 @@ cannot be completed.
 Developers should inspect application errors and the
 PostgreSQL service status.
  
-### Duplicate Booking
- 
-The API rejects duplicate reservations with HTTP 409 Conflict.
- 
 ### Notification Failure
  
 A reservation may be committed successfully while its
