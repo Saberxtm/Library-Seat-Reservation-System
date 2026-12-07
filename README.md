@@ -570,7 +570,11 @@ Run the following command from the backend directory:
 ```bash
 python -m pytest tests -v
 ```
+Latest verified test result:
 
+```text
+25 passed in 1.34s
+```
 ### Implemented Tests
 
 | Test | Protected Behavior |
