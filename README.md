@@ -142,7 +142,7 @@ Consumers react to these events and store the corresponding notifications.
 - Added database password configuration through environment variables.
 - Added automated persistence tests.
 - Updated architecture and deployment diagrams.
-- Increased the automated test suite from 10 to 12 tests.
+- Increased the automated test suite from 12 to 25 tests.
 
 ## 5. Repository Structure
 
