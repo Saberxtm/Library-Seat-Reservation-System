@@ -1,5 +1,7 @@
 import pytest
 
+from datetime import date, timedelta
+
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
@@ -9,6 +11,10 @@ from models import Seat
 from main import app
 
 import repository
+
+
+# Always tomorrow, so the tests keep passing on any day
+FUTURE_DATE = (date.today() + timedelta(days=1)).isoformat()
 
 
 @pytest.fixture
@@ -67,7 +73,7 @@ def test_create_reservation_api(client):
     response = client.post("/reservations", json={
         "student_id": 12345,
         "seat_id": 1,
-        "date": "2026-12-20",
+        "date": FUTURE_DATE,
         "time": "10:00"
     })
 
@@ -87,7 +93,7 @@ def test_duplicate_reservation_api(client):
     reservation = {
         "student_id": 12345,
         "seat_id": 1,
-        "date": "2026-12-20",
+        "date": FUTURE_DATE,
         "time": "10:00"
     }
 
@@ -104,7 +110,7 @@ def test_invalid_seat_api(client):
     response = client.post("/reservations", json={
         "student_id": 12345,
         "seat_id": 999,
-        "date": "2026-12-20",
+        "date": FUTURE_DATE,
         "time": "10:00"
     })
 
@@ -116,7 +122,7 @@ def test_invalid_student_id_api(client):
     response = client.post("/reservations", json={
         "student_id": -123,
         "seat_id": 1,
-        "date": "2026-12-20",
+        "date": FUTURE_DATE,
         "time": "10:00"
     })
 
@@ -140,7 +146,7 @@ def test_invalid_time_api(client):
     response = client.post("/reservations", json={
         "student_id": 12345,
         "seat_id": 1,
-        "date": "2026-12-20",
+        "date": FUTURE_DATE,
         "time": "99:99"
     })
 
@@ -152,7 +158,7 @@ def test_cancel_reservation_api(client):
     response = client.post("/reservations", json={
         "student_id": 12345,
         "seat_id": 1,
-        "date": "2026-12-20",
+        "date": FUTURE_DATE,
         "time": "10:00"
     })
 

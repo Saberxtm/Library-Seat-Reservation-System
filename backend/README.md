@@ -58,13 +58,11 @@ Run these commands from the backend directory.
 python -m pytest tests -v
 ```
 
-<<<<<<< ours
 Latest locally verified result:
 
-21 passed in 1.90s.
-=======
+25 passed in 1.34s.
+
 The tests use temporary SQLite databases, so DB_PASSWORD and a running PostgreSQL server are not required.
->>>>>>> theirs
 
 ## Application URLs
 
