@@ -142,7 +142,7 @@ Consumers react to these events and store the corresponding notifications.
 - Added database password configuration through environment variables.
 - Added automated persistence tests.
 - Updated architecture and deployment diagrams.
-- Increased the automated test suite from 10 to 12 tests.
+- Increased the automated test suite from 12 to 25 tests.
 
 ## 5. Repository Structure
 
@@ -471,7 +471,7 @@ No separate frontend server, Node.js installation or frontend build command is r
 
 ### Deployment Option
 
-Option B вЂ” Reproducible local deployment.
+Option B - Reproducible local deployment.
 
 The application can be deployed locally using Python, PostgreSQL and the provided installation instructions.
 
@@ -571,18 +571,6 @@ Run the following command from the backend directory:
 python -m pytest tests -v
 ```
 
-Run the tests and record the latest result here:
-
-```text
-<<<<<<< ours
-21 passed in 1.90s
-=======
-<number> passed
->>>>>>> theirs
-```
-
-The test suite does not require DB_PASSWORD or a running PostgreSQL server.
-
 ### Implemented Tests
 
 | Test | Protected Behavior |
@@ -599,13 +587,6 @@ The test suite does not require DB_PASSWORD or a running PostgreSQL server.
 | test_database_cancellation | Database record deletion |
 | test_reservation_survives_restart | Reservation persistence across database reconnections |
 | test_notification_survives_restart | Notification persistence and idempotency across database reconnections |
-<<<<<<< ours
-=======
-| test_student_double_booking | One seat per student per time slot (business logic) |
-| test_failing_consumer_does_not_break_reservation | A failing event consumer does not break a saved reservation |
-| test_database_student_double_booking | One seat per student per time slot (database index) |
-| test_database_cancel_missing_reservation | Cancelling a nonexistent reservation is rejected |
->>>>>>> theirs
 | test_frontend_available | Frontend HTML delivery |
 | test_get_seats | Seat retrieval through API |
 | test_create_reservation_api | Reservation and notification integration |
@@ -615,6 +596,10 @@ The test suite does not require DB_PASSWORD or a running PostgreSQL server.
 | test_invalid_date_api | HTTP 422 date validation |
 | test_invalid_time_api | HTTP 422 time validation |
 | test_cancel_reservation_api | Cancellation and notification integration |
+| test_student_double_booking | One seat per student per time slot (business logic) |
+| test_failing_consumer_does_not_break_reservation | A failing event consumer does not break a saved reservation |
+| test_database_student_double_booking | One seat per student per time slot (database index) |
+| test_database_cancel_missing_reservation | Cancelling a nonexistent reservation is rejected |
 
 ### Testing Strategy
 
@@ -805,6 +790,6 @@ These additional metrics are proposed monitoring improvements and are not all co
 
 ## 17. AI Use Disclosure
 
-AI assisted with explaining architectural concepts, suggesting implementation approaches, generating and reviewing code, preparing automated tests, developing the frontend, configuring PostgreSQL and preparing project documentation.
+AI assisted with explaining architectural concepts, suggesting implementation approaches, reviewing code, suggesting automated tests and the frontend design, configuring PostgreSQL and preparing project documentation.
 
 The implementation and automated test results were checked locally during development.

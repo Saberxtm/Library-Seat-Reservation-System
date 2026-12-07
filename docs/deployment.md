@@ -98,7 +98,7 @@ python -m pytest tests -v
 
 Latest locally verified result:
 
-21 passed in 1.90s.
+25 passed in 1.34s.
 
 ## 8. Start the Application
 
