@@ -16,18 +16,6 @@ The Library Seat Reservation System is currently a local academic prototype. Sec
 | A student cancels another student's reservation | Verify reservation ownership before cancellation | Planned |
 | An unauthorized user accesses reservation and notification data | Restrict access according to authenticated user identity and role | Planned |
  
-## Additional Security Controls
- 
-- SQLAlchemy ORM is used for database operations instead of constructing SQL queries from user input.
-- Local database files and environment files are excluded from version control using .gitignore.
-- The application binds to localhost during local deployment.
-- FastAPI and Pydantic validate incoming request structures.
-- Student IDs and seat IDs must be positive integers.
-- Reservation dates cannot be in the past, and time slots that have already started today are rejected.
-- Reservation times must be full-hour slots between 08:00 and 20:00.
-- A student can hold only one seat per date and time slot. This rule is enforced by ReservationService and by the unique_student_reservation database index.
-- Invalid requests are rejected with HTTP 422, and booking conflicts with HTTP 409.
- 
 ## Security Testing
  
 The following automated tests verify existing data integrity and validation controls:
@@ -50,7 +38,6 @@ These tests verify that invalid seats, duplicate bookings, invalid student IDs, 
 - Verify reservation ownership before cancellation.
 - Restrict access to student notifications.
 - Introduce request rate limiting.
-- Upgrade to a supported Python version.
  
 ## Current Limitation
  
