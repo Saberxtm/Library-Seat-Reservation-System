@@ -799,6 +799,6 @@ These additional metrics are proposed monitoring improvements and are not all co
 
 ## 17. AI Use Disclosure
 
-AI assisted with explaining architectural concepts, suggesting implementation approaches, generating and reviewing code, preparing automated tests, developing the frontend, configuring PostgreSQL and preparing project documentation.
+AI assisted with explaining architectural concepts, suggesting implementation approaches, reviewing code, suggesting automated tests and the frontend design, configuring PostgreSQL and preparing project documentation.
 
 The implementation and automated test results were checked locally during development.
