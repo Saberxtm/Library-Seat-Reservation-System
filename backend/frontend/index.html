@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>SDU Library</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header>
+    <div class="brand">SDU Library</div>
+    <span>Seat Reservation System</span>
+</header>
+
+<main>
+    <section class="hero">
+        <p class="eyebrow">SDU UNIVERSITY</p>
+        <h1>Find your study space.</h1>
+        <p>Choose your preferred seat and reserve it online.</p>
+    </section>
+
+    <section class="stats">
+        <div class="stat">
+            <p>Total seats</p>
+            <h2 id="totalSeats">0</h2>
+        </div>
+
+        <div class="stat">
+            <p>Available seats</p>
+            <h2 id="availableSeats" class="green">0</h2>
+        </div>
+
+        <div class="stat">
+            <p>Reserved seats</p>
+            <h2 id="reservedSeats" class="red">0</h2>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Reserve a seat</h2>
+
+        <div class="form-grid">
+            <label>
+                Student ID
+                <input type="number" id="studentId"
+                       min="1" step="1"
+                       placeholder="Enter student ID">
+            </label>
+
+            <label>
+                Reservation date
+                <input type="date" id="date">
+            </label>
+
+            <label>
+                Reservation time
+                <select id="time"></select>
+            </label>
+        </div>
+
+        <h3>Select your seat</h3>
+
+        <div class="legend">
+            <span>🟢 Available</span>
+            <span>🔴 Reserved</span>
+            <span>🔵 Selected</span>
+        </div>
+
+        <div id="seatGrid" class="seat-grid"></div>
+
+        <p id="selectedSeatText">No seat selected</p>
+
+        <button id="reserveButton" class="primary"
+                disabled>
+            Confirm reservation
+        </button>
+
+        <p id="message" role="status"></p>
+    </section>
+
+    <section class="panel">
+        <h2>My reservations</h2>
+        <div id="reservationList"></div>
+    </section>
+
+    <section class="panel">
+        <h2>Notifications</h2>
+        <div id="notificationList"></div>
+    </section>
+</main>
+
+<footer>
+    SDU University — Library Seat Reservation System
+</footer>
+
+<script src="/static/script.js"></script>
+
+</body>
+</html>

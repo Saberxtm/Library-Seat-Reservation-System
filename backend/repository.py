@@ -1,5 +1,5 @@
 from sqlalchemy.exc import IntegrityError
-from models import Reservation
+from models import Reservation, Seat, Notification
 from database import SessionLocal
 
 
@@ -33,6 +33,7 @@ class ReservationRepository:
 
             try:
                 db.commit()
+
             except IntegrityError:
                 db.rollback()
                 raise ValueError("Seat is already reserved")
@@ -59,10 +60,74 @@ class ReservationRepository:
             result = {
                 "id": reservation.id,
                 "student_id": reservation.student_id,
-                "seat_id": reservation.seat_id
+                "seat_id": reservation.seat_id,
+                "date": reservation.date,
+                "time": reservation.time
             }
 
             db.delete(reservation)
             db.commit()
 
             return result
+
+
+class SeatRepository:
+
+    def get_all(self):
+        with SessionLocal() as db:
+            seats = db.query(Seat).order_by(Seat.id).all()
+
+            return [
+                {
+                    "id": seat.id,
+                    "number": seat.number
+                }
+                for seat in seats
+            ]
+
+
+class NotificationRepository:
+
+    def save(self, event, message, event_type):
+        with SessionLocal() as db:
+            existing = db.query(Notification).filter_by(
+                event_id=event.eventId
+            ).first()
+
+            if existing:
+                return
+
+            notification = Notification(
+                event_id=event.eventId,
+                student_id=event.studentId,
+                reservation_id=event.reservationId,
+                message=message,
+                event_type=event_type
+            )
+
+            db.add(notification)
+
+            try:
+                db.commit()
+            except IntegrityError:
+                db.rollback()
+
+                if db.query(Notification).filter_by(
+                    event_id=event.eventId
+                ).first() is None:
+                    raise
+
+    def get_all(self, event_type):
+        with SessionLocal() as db:
+            notifications = db.query(Notification).filter_by(
+                event_type=event_type
+            ).order_by(Notification.id).all()
+
+            return [
+                {
+                    "studentId": n.student_id,
+                    "reservationId": n.reservation_id,
+                    "message": n.message
+                }
+                for n in notifications
+            ]

@@ -19,6 +19,7 @@ class ReservationCancelled:
 
 
 class EventBus:
+
     def __init__(self):
         self.consumers = []
 
@@ -27,5 +28,6 @@ class EventBus:
 
     def publish(self, event):
         for consumer, event_type in self.consumers:
+
             if event_type is None or isinstance(event, event_type):
                 consumer.handle(event)

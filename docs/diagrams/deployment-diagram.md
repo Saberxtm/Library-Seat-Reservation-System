@@ -3,28 +3,31 @@
 
 ```mermaid
 flowchart TD
-    User["Student / User"]
-
-    subgraph Computer["Local Computer"]
-        Browser["Web Browser / Swagger UI"]
-
-        subgraph Runtime["Python Virtual Environment"]
-            Server["Uvicorn Server"]
-            API["FastAPI Application"]
-            Events["In-process EventBus and Consumers"]
-
-            Server --> API
-            API --> Events
-        end
-
-        DB[("SQLite File - library.db")]
-
-        Browser -->|"HTTP - localhost:8000"| Server
-        API -->|"SQLAlchemy"| DB
+    subgraph Client["User Device"]
+        Browser["Web Browser"]
     end
 
-    User --> Browser
-```
+    subgraph Windows["Windows Host"]
+        subgraph Python["Python Virtual Environment"]
+            Server["Uvicorn / Port 8000"]
+            App["FastAPI Application"]
+            Static["HTML, CSS, JavaScript"]
+
+            Server --> App
+            App --> Static
+        end
+
+        subgraph PostgreSQL["PostgreSQL Windows Service"]
+            DB[("library_db<br/>Port 5432")]
+            Disk["Persistent Disk Storage"]
+
+            DB --> Disk
+        end
+
+        App -->|SQLAlchemy / TCP| DB
+    end
+
+    Browser -->|HTTP| Server
 
 The system is deployed locally on a computer with Python
 and the required dependencies installed.

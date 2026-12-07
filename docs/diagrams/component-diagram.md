@@ -3,31 +3,36 @@
 
 ```mermaid
 flowchart TD
-    User["User / Swagger UI"]
+    UI["Web Frontend"]
 
-    subgraph Backend["FastAPI Backend"]
-        API["API Controllers - main.py"]
-        Service["ReservationService"]
-        Repo["ReservationRepository"]
-        Bus["EventBus"]
-        Created["NotificationConsumer"]
-        Cancelled["CancellationConsumer"]
+    subgraph Backend["FastAPI Modular Monolith"]
+        API["API Controllers"]
+        Service["Reservation Service"]
+        Bus["Event Bus"]
+        RC["Reservation Consumer"]
+        CC["Cancellation Consumer"]
+        RR["Reservation Repository"]
+        SR["Seat Repository"]
+        NR["Notification Repository"]
 
         API --> Service
-        API --> Repo
-        Service --> Repo
-        Service -->|"Publish events"| Bus
-        Bus -->|"ReservationCreated"| Created
-        Bus -->|"ReservationCancelled"| Cancelled
-        API -->|"Read notifications"| Created
-        API -->|"Read cancellations"| Cancelled
+        API --> SR
+        API --> NR
+        API --> RR
+        Service --> RR
+        Service --> Bus
+        Bus --> RC
+        Bus --> CC
+        RC --> NR
+        CC --> NR
     end
 
-    DB[("SQLite Database")]
+    DB[("PostgreSQL")]
 
-    User --> API
-    Repo -->|"SQLAlchemy"| DB
-```
+    UI --> API
+    RR --> DB
+    SR --> DB
+    NR --> DB
 
 ReservationService validates business rules and coordinates
 reservation operations.

@@ -3,16 +3,18 @@
 
 ```mermaid
 flowchart TD
-    User["Student / User"]
+    Student["Student"]
 
-    subgraph System["Library Seat Reservation System"]
-        API["FastAPI Backend<br/>Python, REST API, Swagger UI"]
-        DB[("SQLite Database<br/>Reservation records")]
-    end
+    Frontend["Web Frontend<br/>HTML, CSS, JavaScript"]
 
-    User -->|"HTTP / Swagger UI"| API
-    API -->|"SQLAlchemy"| DB
-```
+    Backend["Backend Application<br/>Python, FastAPI"]
+
+    Database[("PostgreSQL 18<br/>Seats, Reservations, Notifications")]
+
+    Student -->|Uses| Frontend
+    Frontend -->|REST API / JSON| Backend
+    Backend -->|SQLAlchemy / psycopg2| Database
+
 
 The user interacts with the system through Swagger UI or HTTP requests.
 The FastAPI backend handles reservation creation, cancellation,

@@ -1,6 +1,10 @@
 from uuid import uuid4
 from datetime import datetime, timezone
-from events import ReservationCreated, ReservationCancelled, EventBus
+from events import (
+    ReservationCreated,
+    ReservationCancelled,
+    EventBus
+)
 
 
 class ReservationService:
