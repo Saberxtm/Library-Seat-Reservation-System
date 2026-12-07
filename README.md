@@ -599,13 +599,19 @@ The test suite does not require DB_PASSWORD or a running PostgreSQL server.
 | test_database_cancellation | Database record deletion |
 | test_reservation_survives_restart | Reservation persistence across database reconnections |
 | test_notification_survives_restart | Notification persistence and idempotency across database reconnections |
-<<<<<<< ours
-=======
+| test_frontend_available | Frontend HTML delivery |
+| test_get_seats | Seat retrieval through API |
+| test_create_reservation_api | Reservation and notification integration |
+| test_duplicate_reservation_api | HTTP 409 duplicate booking rejection |
+| test_invalid_seat_api | HTTP 404 invalid seat rejection |
+| test_invalid_student_id_api | HTTP 422 student ID validation |
+| test_invalid_date_api | HTTP 422 date validation |
+| test_invalid_time_api | HTTP 422 time validation |
+| test_cancel_reservation_api | Cancellation and notification integration |
 | test_student_double_booking | One seat per student per time slot (business logic) |
 | test_failing_consumer_does_not_break_reservation | A failing event consumer does not break a saved reservation |
 | test_database_student_double_booking | One seat per student per time slot (database index) |
 | test_database_cancel_missing_reservation | Cancelling a nonexistent reservation is rejected |
->>>>>>> theirs
 | test_frontend_available | Frontend HTML delivery |
 | test_get_seats | Seat retrieval through API |
 | test_create_reservation_api | Reservation and notification integration |
