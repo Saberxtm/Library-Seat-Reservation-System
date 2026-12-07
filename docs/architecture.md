@@ -104,7 +104,7 @@ the same event is delivered repeatedly.
 
 The latest locally verified result is:
 
-21 passed in 1.90s.
+25 passed in 1.34s.
 
 Automated tests cover reservation logic, cancellation,
 event handling, duplicate protection and persistence
